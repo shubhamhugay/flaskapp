@@ -1,7 +1,7 @@
 FROM python:3.9-slim
 
 # Create a non-root user and group
-RUN groupadd -r appuser && useradd -r -g appuser appuser
+# RUN groupadd -r appuser && useradd -r -g appuser appuser
 
 # Set the working directory
 WORKDIR /app
@@ -10,10 +10,13 @@ WORKDIR /app
 COPY . /app
 
 # Install dependencies as root user first (this step needs root permissions)
-RUN pip install -r requirements.txt
+RUN groupadd -r appuser && \
+    useradd -r -g appuser appuser && \
+    pip install -r requirements.txt && \
+    chown -R appuser:appuser /app
 
 # Give the appuser full permissions on the /app directory
-RUN chown -R appuser:appuser /app
+# RUN chown -R appuser:appuser /app
 
 # Expose port 80
 EXPOSE 80
